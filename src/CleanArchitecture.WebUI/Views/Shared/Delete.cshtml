@@ -1,0 +1,10 @@
+@model DeleteView
+@{ ViewData["Title"] = $"Excluir {Model.Kind}"; }
+<section class="panel narrow">
+    <h1>@ViewData["Title"]</h1>
+    <p>Excluir <strong>@Model.Name</strong> do catálogo? Essa ação é permanente.</p>
+    <form method="post" asp-action="ConfirmDelete" asp-route-id="@Model.Id" class="buttons">
+        <a class="secondary" asp-action="Index">Cancelar</a>
+        <button class="danger">Excluir</button>
+    </form>
+</section>

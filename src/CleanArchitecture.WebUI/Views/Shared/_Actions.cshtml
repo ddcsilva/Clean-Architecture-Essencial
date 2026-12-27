@@ -1,0 +1,5 @@
+@model (int Id, string Name)
+<div class="actions">
+    <a asp-action="Edit" asp-route-id="@Model.Id" aria-label="Editar @Model.Name" title="Editar"><svg><use href="/icons.svg#edit"/></svg></a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" aria-label="Excluir @Model.Name" title="Excluir"><svg><use href="/icons.svg#trash"/></svg></a>
+</div>

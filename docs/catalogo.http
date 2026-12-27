@@ -1,0 +1,53 @@
+@base = http://localhost:5184
+@email = {{$processEnv ACERVO_EMAIL}}
+@password = {{$processEnv ACERVO_PASSWORD}}
+
+### Consultar o catálogo
+GET {{base}}/api/produtos?stock=Low&page=1
+
+### Listar categorias
+GET {{base}}/api/categorias
+
+### Entrar com uma conta criada na interface
+# @name login
+POST {{base}}/api/conta/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Cadastrar um produto
+# @name create
+POST {{base}}/api/produtos
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Estojo escolar",
+  "description": "Estojo com dois compartimentos",
+  "price": 29.90,
+  "stock": 12,
+  "categoryId": 1
+}
+
+### Consultar o produto criado
+GET {{base}}/api/produtos/{{create.response.body.$.id}}
+
+### Atualizar o estoque
+PUT {{base}}/api/produtos/{{create.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Estojo escolar",
+  "description": "Estojo com dois compartimentos",
+  "price": 29.90,
+  "stock": 5,
+  "categoryId": 1
+}
+
+### Excluir apenas o produto criado neste exemplo
+DELETE {{base}}/api/produtos/{{create.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}

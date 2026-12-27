@@ -1,0 +1,13 @@
+@model ProductDto
+@{ ViewData["Title"] = Model.Name; }
+<section class="panel narrow">
+    <img class="preview" src="/images/@(Illustrations.File(Model.Image)).svg" alt="" width="112" height="112">
+    <h1>@Model.Name</h1>
+    <small>#@Model.Id.ToString("D4") · @Model.CategoryName</small>
+    <p>@Model.Description</p>
+    <strong>@Model.Price.ToString("C")</strong> · @Model.Stock un. em estoque
+    <div class="buttons">
+        <a class="secondary" href="/">Voltar</a>
+        <a class="button" asp-action="Edit" asp-route-id="@Model.Id">Editar produto</a>
+    </div>
+</section>

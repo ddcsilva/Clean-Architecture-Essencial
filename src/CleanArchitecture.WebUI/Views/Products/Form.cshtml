@@ -1,0 +1,25 @@
+@model ProductInput
+@{
+    ViewData["Title"] = ViewContext.RouteData.Values["id"] == null ? "Novo produto" : "Editar produto";
+    var categories = (IReadOnlyList<CategoryDto>)ViewData["Categories"]!;
+}
+<section class="panel narrow">
+    <h1>@ViewData["Title"]</h1>
+    <form method="post" asp-antiforgery="true" class="fields">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label>Nome<input asp-for="Name" maxlength="100" required></label>
+        <label>Descrição<textarea asp-for="Description" rows="3" maxlength="200" required></textarea></label>
+        <div class="pair">
+            <label>Preço (R$)<input asp-for="Price" asp-format="{0:F2}" type="text" inputmode="decimal" placeholder="0,00" pattern="[0-9]+(,[0-9]{1,2})?" title="Use vírgula para os centavos" required></label>
+            <label>Estoque<input asp-for="Stock" min="0" required></label>
+        </div>
+        <label>Categoria
+            <select asp-for="CategoryId" asp-items="@(new SelectList(categories, "Id", "Name"))" required>
+                <option value="">Selecione uma categoria</option>
+            </select>
+        </label>
+        @if (categories.Count == 0) { <a class="link" href="/categorias/nova">Cadastre uma categoria primeiro</a> }
+        <label>Ilustração<select asp-for="Image" asp-items="@(new SelectList(Illustrations.Options, "Key", "Value"))"></select></label>
+        <div class="buttons"><a class="secondary" href="/">Cancelar</a><button>Salvar produto</button></div>
+    </form>
+</section>

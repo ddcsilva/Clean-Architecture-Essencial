@@ -1,0 +1,77 @@
+@model CatalogView
+@{
+    ViewData["Title"] = "Produtos";
+    var results = Model.Results;
+    var start = (results.Page - 1) * results.PageSize;
+    string? PageUrl(int page) => Url.Action("Index", new { Model.Search, Model.CategoryId, Model.Stock, page });
+    var filtered = Model.CategoryId != null || Model.Stock != null || !string.IsNullOrEmpty(Model.Search);
+}
+<div class="heading">
+    <h1>Produtos <span class="count">@results.Total</span></h1>
+    <a class="button" asp-action="Create"><svg><use href="/icons.svg#plus"/></svg>Novo produto</a>
+</div>
+<section class="panel">
+    <form class="filters" method="get" action="/">
+        <label class="search"><svg><use href="/icons.svg#search"/></svg>
+            <input type="search" name="search" value="@Model.Search" aria-label="Buscar produto" placeholder="Buscar por nome ou código">
+        </label>
+        <select name="categoryId" aria-label="Categoria">
+            <option value="">Todas as categorias</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id" selected="@(category.Id == Model.CategoryId)">@category.Name</option>
+            }
+        </select>
+        <select name="stock" aria-label="Estoque">
+            <option value="">Todo o estoque</option>
+            <option value="Available" selected="@(Model.Stock == StockFilter.Available)">Em estoque</option>
+            <option value="Low" selected="@(Model.Stock == StockFilter.Low)">Estoque baixo</option>
+            <option value="Empty" selected="@(Model.Stock == StockFilter.Empty)">Esgotado</option>
+        </select>
+        <button class="secondary">Filtrar</button>
+        @if (filtered) { <a class="link" href="/">Limpar</a> }
+    </form>
+    @if (results.Total == 0)
+    {
+        <div class="empty">Nenhum produto encontrado. <a href="/" class="link">Ver catálogo</a></div>
+    }
+    else
+    {
+        <table class="products">
+            <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Situação</th><th>Ações</th></tr></thead>
+            <tbody>
+            @foreach (var p in results.Items)
+            {
+                var (status, label) = p.Stock switch
+                {
+                    0 => ("out", "Esgotado"),
+                    <= 5 => ("low", "Estoque baixo"),
+                    _ => ("ok", "Em estoque")
+                };
+                <tr>
+                    <td><a class="item" asp-action="Details" asp-route-id="@p.Id">
+                        <img width="50" height="50" src="/images/@(Illustrations.File(p.Image)).svg" alt="">
+                        <span>@p.Name<small>#@p.Id.ToString("D4")</small></span>
+                    </a></td>
+                    <td>@p.CategoryName</td>
+                    <td class="price">@p.Price.ToString("C")</td>
+                    <td>@p.Stock un.</td>
+                    <td><span class="status @status">@label</span></td>
+                    <td><partial name="_Actions" model="(p.Id, p.Name)" /></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <div class="pagination">
+            <span>@(start + 1)–@(start + results.Items.Count) de @results.Total @(results.Total == 1 ? "produto" : "produtos")</span>
+            <nav aria-label="Paginação">
+                <a aria-label="Página anterior" href="@(results.Page > 1 ? PageUrl(results.Page - 1) : null)"><svg><use href="/icons.svg#left"/></svg></a>
+                @for (var n = Math.Max(1, results.Page - 2); n <= Math.Min(results.Pages, results.Page + 2); n++)
+                {
+                    <a href="@PageUrl(n)" aria-current="@(results.Page == n ? "page" : null)">@n</a>
+                }
+                <a aria-label="Próxima página" href="@(results.Page < results.Pages ? PageUrl(results.Page + 1) : null)"><svg><use href="/icons.svg#right"/></svg></a>
+            </nav>
+        </div>
+    }
+</section>

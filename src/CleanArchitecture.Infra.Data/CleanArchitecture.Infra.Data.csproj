@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CleanArchitecture.Application/CleanArchitecture.Application.csproj" />
+    <ProjectReference Include="../CleanArchitecture.Domain/CleanArchitecture.Domain.csproj" />
+  </ItemGroup>
+</Project>
