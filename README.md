@@ -1,70 +1,104 @@
 # Clean Architecture Essencial
 
-[![Build e testes](https://github.com/ddcsilva/Clean-Architecture-Essencial/actions/workflows/ci.yml/badge.svg)](https://github.com/ddcsilva/Clean-Architecture-Essencial/actions/workflows/ci.yml)
+![C#](https://img.shields.io/badge/C%23-57606A?style=flat)
+![.NET 10](https://img.shields.io/badge/.NET%2010-57606A?style=flat)
+![SQLite](https://img.shields.io/badge/SQLite-57606A?style=flat)
+[![Build and tests](https://github.com/ddcsilva/Clean-Architecture-Essencial/actions/workflows/ci.yml/badge.svg)](https://github.com/ddcsilva/Clean-Architecture-Essencial/actions/workflows/ci.yml)
 
-Comecei a desenvolver o **Acervo** no curso [Clean Architecture Essencial – ASP.NET Core com C#](https://www.udemy.com/course/clean-architecture-essencial-asp-net-core-com-c/), de José Carlos Macoratti. O catálogo usa **C# e ASP.NET Core MVC** para gerenciar produtos, categorias, preços e estoque. A interface web e a API REST compartilham os mesmos casos de uso e gravam os dados em SQLite com Entity Framework Core.
+**Acervo** is a product catalog for tracking stock, updating prices and managing categories. You can find products that need restocking in the ASP.NET Core MVC interface or query the same catalog through the REST API.
 
-Nesta versão de portfólio, migrei o projeto do .NET 5 para o .NET 10, preservei as entidades e os testes do curso e completei os fluxos de cadastro.
+[Getting started](#getting-started) · [API usage](#api-usage) · [Technical decisions](#technical-decisions) · [Tests](#tests)
 
-![Catálogo com busca, filtros por categoria e estoque, preços em reais e ações de edição](docs/catalogo.png)
+![Acervo showing product search, category and stock filters, prices in Brazilian reais, and edit and delete controls](docs/catalogo.png)
 
-## Executar localmente
+## Features
 
-Com o [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) instalado, use os comandos abaixo.
+- Search by name or product code, filter by category and stock level, and open a product to see its details.
+- Spot low stock at a glance. **Estoque baixo** means one to five units remain. **Esgotado** means none remain.
+- Sign in to create, edit or delete products and categories. Move or remove a category’s products before deleting it.
 
-```bash
+## Tech stack
+
+| Component | Technology | Role |
+| --- | --- | --- |
+| Web and API | C#, .NET 10, ASP.NET Core MVC | Render Razor views and serve JSON endpoints |
+| Storage | Entity Framework Core, SQLite | Apply migrations, query the catalog and persist changes |
+| Accounts | ASP.NET Core Identity | Authenticate browser sessions with cookies and API writes with bearer tokens |
+| Tests | xUnit, ASP.NET Core Test Host | Check domain rules and exercise HTTP requests against temporary databases |
+
+<a id="executar-localmente"></a>
+
+## Getting started
+
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Git. Run these commands from the directory where you want to clone the project.
+
+```sh
 git clone https://github.com/ddcsilva/Clean-Architecture-Essencial.git
 cd Clean-Architecture-Essencial
 dotnet run --project src/CleanArchitecture.WebUI
 ```
 
-Abra [localhost:5184](http://localhost:5184). Na primeira execução, o EF Core aplica as migrações e cria `src/CleanArchitecture.WebUI/catalogo.db` com três categorias e oito produtos. O arquivo fica fora do Git. Para usar outro caminho, configure `ConnectionStrings__DefaultConnection`.
+Open [localhost:5184](http://localhost:5184). On first startup, EF Core applies the migrations and creates `src/CleanArchitecture.WebUI/catalogo.db` with three categories and eight products. Git ignores this file. Set `ConnectionStrings__DefaultConnection` to use a different SQLite connection string.
 
-- **Explorar** · Busque por nome ou código, como `camera` ou `#0008`. Clique no produto para abrir os detalhes.
-- **Editar** · Selecione **Entrar → Criar conta**. A aplicação usa ASP.NET Core Identity e não inclui senhas predefinidas.
-- **Conferir o estoque** · Produtos com uma a cinco unidades aparecem com estoque baixo. Com zero unidades, aparecem como esgotados.
+The interface is in Brazilian Portuguese. Search for `camera` to find **Câmera instantânea** or `#0008` to find **Fone de ouvido**. To edit the catalog, choose **Entrar → Criar conta**. There are no preset passwords.
 
-O cadastro é aberto para demonstração local. Todas as contas podem alterar o mesmo catálogo. Antes de expor a aplicação na internet, restrinja o cadastro e as permissões de escrita.
+> **Local demo only.** Anyone can register, and every account can modify the shared catalog. Restrict registration and write access before making the app publicly accessible.
 
-## Arquitetura
+<a id="api-rest"></a>
 
-A solução separa consultas e comandos (CQRS) usando um único banco. Na leitura, o EF Core projeta apenas os campos dos DTOs. Na escrita, os comandos usam os repositórios e as regras das entidades.
+## API usage
 
-| Projeto em `src/` | Responsabilidade |
-| --- | --- |
-| [Domain](src/CleanArchitecture.Domain) | Entidades, validações e contratos dos repositórios |
-| [Application](src/CleanArchitecture.Application) | Comandos de cadastro, contratos de consulta e DTOs |
-| [Infra.Data](src/CleanArchitecture.Infra.Data) | Consultas, repositórios, mapeamentos, migrações e persistência do Identity |
-| [Infra.IoC](src/CleanArchitecture.Infra.IoC) | Registro dos serviços e configuração da infraestrutura |
-| [WebUI](src/CleanArchitecture.WebUI) | Controllers MVC e REST, páginas Razor e autenticação |
+With the app running, open another terminal and request products with low stock.
 
-Um exemplo é a exclusão de uma categoria. O [comando](src/CleanArchitecture.Application/Commands/CatalogCommands.cs) verifica se ainda há produtos vinculados. Se houver, a página orienta o usuário a movê-los e a API retorna HTTP 409. O [mapeamento do relacionamento](src/CleanArchitecture.Infra.Data/EntitiesConfiguration/ProductConfiguration.cs) também impede a exclusão em cascata.
-
-## API REST
-
-Consulte os produtos com estoque baixo pelo terminal.
-
-```bash
+```sh
 curl 'http://localhost:5184/api/produtos?stock=Low'
 ```
 
-| Recurso | Listar e criar com GET e POST | Consultar, atualizar e excluir com GET, PUT e DELETE |
+With the sample data, the API returns HTTP 200. The `items` array contains **Câmera instantânea** (4 units) and **Garrafa térmica** (3 units).
+
+| Resource | List or create (`GET`, `POST`) | Read, update or delete (`GET`, `PUT`, `DELETE`) |
 | --- | --- | --- |
-| Produtos | `/api/produtos` | `/api/produtos/{id}` |
-| Categorias | `/api/categorias` | `/api/categorias/{id}` |
+| Products | `/api/produtos` | `/api/produtos/{id}` |
+| Categories | `/api/categorias` | `/api/categorias/{id}` |
 
-A listagem de produtos aceita `search`, `categoryId`, `stock` (`Available`, `Low` ou `Empty`) e `page`. Cada página traz até seis produtos.
+The product list accepts `search`, `categoryId`, `stock` (`Available`, `Low` or `Empty`) and `page`. Each page contains up to six products.
 
-As consultas são públicas. Para gravar, envie o e-mail e a senha da conta em JSON para `POST /api/conta/login` e use o `accessToken` retornado no cabeçalho `Authorization: Bearer <token>`. O [arquivo de requisições](docs/catalogo.http) inclui exemplos para a extensão REST Client do VS Code. Defina `ACERVO_EMAIL` e `ACERVO_PASSWORD` no ambiente do editor.
+Catalog reads are public. To write, send your account’s `email` and `password` as JSON to `POST /api/conta/login`. Use the returned `accessToken` in the `Authorization: Bearer <token>` header.
 
-## Testes
+The [request examples](docs/catalogo.http) cover sign-in and the full product lifecycle. To run them with the REST Client extension for VS Code, set `ACERVO_EMAIL` and `ACERVO_PASSWORD` in the editor’s environment.
 
-```bash
+<a id="arquitetura"></a>
+
+## Technical decisions
+
+**Separate queries and commands, share one database.** Acervo uses CQRS so that the [read queries](src/CleanArchitecture.Infra.Data/CatalogQueries.cs) can project just the fields the interface and API need. [Write commands](src/CleanArchitecture.Application/Commands/CatalogCommands.cs) use repositories and enforce the same domain rules for both clients.
+
+For example, both clients block the deletion of a category that still contains products. The web interface asks you to move or remove those products first. The API returns HTTP 409. The [foreign key mapping](src/CleanArchitecture.Infra.Data/EntitiesConfiguration/ProductConfiguration.cs) also prevents cascading deletes.
+
+| Project | Responsibility |
+| --- | --- |
+| [Domain](src/CleanArchitecture.Domain) | Entities, validation rules and repository interfaces |
+| [Application](src/CleanArchitecture.Application) | Commands, query contracts and data transfer objects |
+| [Infra.Data](src/CleanArchitecture.Infra.Data) | Queries, repositories, mappings, migrations and Identity storage |
+| [Infra.IoC](src/CleanArchitecture.Infra.IoC) | Service registration and infrastructure configuration |
+| [WebUI](src/CleanArchitecture.WebUI) | MVC and API controllers, Razor views and authentication |
+
+<a id="testes"></a>
+
+## Tests
+
+Run the suite from the repository root.
+
+```sh
 dotnet test --configuration Release
 ```
 
-Os [testes de domínio](tests/CleanArchitecture.Domain.Tests) verificam as regras de produtos e categorias. Os [testes de integração](tests/CleanArchitecture.IntegrationTests) usam bancos SQLite temporários e exercitam o servidor HTTP, a autenticação, os filtros e as operações de escrita. O [GitHub Actions](.github/workflows/ci.yml) executa a suíte a cada push na branch principal e em pull requests.
+[Domain tests](tests/CleanArchitecture.Domain.Tests) check product and category rules. [Integration tests](tests/CleanArchitecture.IntegrationTests) use temporary SQLite databases to verify authentication, filtering, pagination and writes through HTTP. [GitHub Actions](.github/workflows/ci.yml) builds the solution and runs the suite on pushes to `main` and on pull requests.
 
-## Referências
+<a id="referências"></a>
 
-Além da [ementa do curso](https://www.udemy.com/course/clean-architecture-essencial-asp-net-core-com-c/), consultei o [exemplo de CQRS do Macoratti](https://github.com/macoratti/CleanArch_CQRS_MediatR) e a [implementação do curso em vitorpcruz/cleanarchmvc](https://github.com/vitorpcruz/cleanarchmvc) para comparar a divisão das camadas. Esta é uma implementação pessoal do projeto de estudo.
+## Origin and credits
+
+I started Acervo during José Carlos Macoratti’s [Clean Architecture Essencial – ASP.NET Core com C#](https://www.udemy.com/course/clean-architecture-essencial-asp-net-core-com-c/) course. For this portfolio version, I migrated the project from .NET 5 to .NET 10, retained the original entities and domain tests, and completed the product and category workflows.
+
+I used [Macoratti’s CQRS example](https://github.com/macoratti/CleanArch_CQRS_MediatR) and [vitorpcruz’s implementation of the course project](https://github.com/vitorpcruz/cleanarchmvc) to compare how each project organizes its layers.
