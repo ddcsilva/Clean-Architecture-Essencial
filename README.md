@@ -1,10 +1,10 @@
-# Acervo · Catálogo de produtos
+# Clean Architecture Essencial
 
-[![Build e testes](https://github.com/ddcsilva/Cursos-Macoratti/actions/workflows/ci.yml/badge.svg)](https://github.com/ddcsilva/Cursos-Macoratti/actions/workflows/ci.yml)
+[![Build e testes](https://github.com/ddcsilva/Clean-Architecture-Essencial/actions/workflows/ci.yml/badge.svg)](https://github.com/ddcsilva/Clean-Architecture-Essencial/actions/workflows/ci.yml)
 
-Aplicação em **C# e ASP.NET Core MVC** para gerenciar produtos, categorias, preços e estoque. A interface web e a API REST usam os mesmos casos de uso e gravam os dados em SQLite com Entity Framework Core.
+Comecei a desenvolver o **Acervo** no curso [Clean Architecture Essencial – ASP.NET Core com C#](https://www.udemy.com/course/clean-architecture-essencial-asp-net-core-com-c/), de José Carlos Macoratti. O catálogo usa **C# e ASP.NET Core MVC** para gerenciar produtos, categorias, preços e estoque. A interface web e a API REST compartilham os mesmos casos de uso e gravam os dados em SQLite com Entity Framework Core.
 
-Comecei este projeto no curso [Clean Architecture Essencial – ASP.NET Core com C#](https://www.udemy.com/course/clean-architecture-essencial-asp-net-core-com-c/), de José Carlos Macoratti. Nesta versão de portfólio, retomei o código em .NET 5, preservei as entidades e os testes do curso e completei os fluxos de cadastro em .NET 10.
+Nesta versão de portfólio, migrei o projeto do .NET 5 para o .NET 10, preservei as entidades e os testes do curso e completei os fluxos de cadastro.
 
 ![Catálogo com busca, filtros por categoria e estoque, preços em reais e ações de edição](docs/catalogo.png)
 
@@ -13,8 +13,8 @@ Comecei este projeto no curso [Clean Architecture Essencial – ASP.NET Core com
 Com o [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) instalado, use os comandos abaixo.
 
 ```bash
-git clone https://github.com/ddcsilva/Cursos-Macoratti.git
-cd Cursos-Macoratti
+git clone https://github.com/ddcsilva/Clean-Architecture-Essencial.git
+cd Clean-Architecture-Essencial
 dotnet run --project src/CleanArchitecture.WebUI
 ```
 
